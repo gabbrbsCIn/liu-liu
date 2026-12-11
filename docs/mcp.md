@@ -1,9 +1,13 @@
 # Servidor MCP do liu liu
 
 O liu liu tem um servidor [MCP](https://modelcontextprotocol.io) em `/api/mcp`. Com ele, uma IA (Claude, ChatGPT, Cursor…)
-lê seus gastos, entradas, orçamentos, parcelamentos, contas, cartões e investimentos para analisar suas finanças.
+lê seus gastos, entradas, orçamentos, parcelamentos, contas, cartões e investimentos para analisar suas finanças,
+e organiza o que o app deixa organizar: nomes e categorias de transações, observações, categorias próprias, metas e orçamentos.
 
-**Ele só lê.** Nenhuma ferramenta registra, edita ou apaga nada.
+**Nada movimenta dinheiro.** Os dados do banco vêm do Open Finance, que é só leitura. As edições em transações do banco ficam
+guardadas ao lado do original (dá para voltar com `restaurar_original`), e só as transações criadas à mão podem ser apagadas.
+
+Para deixar o servidor só de leitura, crie `MCP_READ_ONLY=1` na Vercel e faça um Redeploy: as ferramentas de edição somem.
 
 ## 1. Ligar o servidor
 
@@ -55,6 +59,8 @@ Adicione um conector personalizado com o endereço que tem o token no fim
 
 ## Ferramentas
 
+### Leitura
+
 | Ferramenta | O que traz |
 |---|---|
 | `resumo_do_mes` | Gasto, entradas, comparação com o mês anterior, categorias, quanto pode gastar por dia, vencimentos |
@@ -67,6 +73,24 @@ Adicione um conector personalizado com o endereço que tem o token no fim
 | `investimentos` | Carteira: total, rendimento, classes, aplicações e vencimentos |
 | `historico_investimentos` | Evolução do total investido e cada posição com taxa e vencimento |
 | `listar_metas` | Metas de economia |
+| `listar_categorias` | Grupos e subcategorias disponíveis, incluindo as criadas por você |
+| `regras_de_categoria` | Regras de "aplicar às parecidas" |
+
+### Edição
+
+O cliente (claude.ai, Claude Desktop…) costuma pedir sua permissão antes de cada uma. As de apagar vêm marcadas como destrutivas.
+
+| Ferramenta | O que faz |
+|---|---|
+| `editar_transacao` | Muda nome, valor, data, observação, categoria; oculta ou mostra; `restaurar_original` desfaz |
+| `recategorizar` | Muda a categoria, opcionalmente aplicando às parecidas |
+| `registrar_gasto` | Registra um gasto ou entrada que não passou pelo banco |
+| `apagar_transacao` | Apaga uma transação criada à mão (as do banco só podem ser ocultadas) |
+| `criar_categoria` / `apagar_categoria` | Subcategorias próprias |
+| `remover_regra_de_categoria` | Desfaz uma regra de "aplicar às parecidas" |
+| `criar_meta` / `atualizar_meta` / `apagar_meta` | Metas de economia (nome, valor, guardado, prazo) |
+| `definir_orcamento` | Orçamento mensal de um grupo ou subcategoria |
+| `definir_meta_de_poupanca` | Quanto guardar por mês |
 
 ## Testar
 ```sh

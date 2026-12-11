@@ -77,10 +77,44 @@ export async function createGoal(p: { name: string; target: number; saved?: numb
   return { id: row.id, ...p };
 }
 
-export async function updateGoal(id: number, p: { saved?: number; target?: number }) {
+/** Changes a goal. A deadline of null removes it; anything left out stays as it is. */
+export async function updateGoal(id: number, p: { saved?: number; target?: number; name?: string; deadline?: string | null }) {
+  if (p.name !== undefined && !p.name.trim()) throw new Error("Dê um nome para a meta.");
+  if (p.deadline && !/^\d{4}-\d{2}-\d{2}$/.test(p.deadline)) throw new Error("Prazo inválido (use AAAA-MM-DD).");
   const db = await getDb();
-  await db.query("UPDATE goals SET saved = COALESCE($2, saved), target = COALESCE($3, target) WHERE id = $1", [id, p.saved ?? null, p.target ?? null]);
+  const r = await db.query(
+    `UPDATE goals SET saved = COALESCE($2, saved), target = COALESCE($3, target), name = COALESCE($4, name),
+       deadline = CASE WHEN $5::boolean THEN $6 ELSE deadline END
+     WHERE id = $1 RETURNING id`,
+    [id, p.saved ?? null, p.target ?? null, p.name?.trim().slice(0, 80) ?? null, p.deadline !== undefined, p.deadline ?? null],
+  );
+  if (!r.length) throw new Error("Meta não encontrada.");
   return { ok: true };
+}
+
+export async function deleteGoal(id: number) {
+  const db = await getDb();
+  const r = await db.query("DELETE FROM goals WHERE id = $1 RETURNING id", [id]);
+  if (!r.length) throw new Error("Meta não encontrada.");
+  return { ok: true };
+}
+
+/** Rules behind "apply to similar ones": a description pattern, its category and the direction it works in. */
+export async function categoryRules() {
+  const db = await getDb();
+  return db.query<{ pattern: string; group_key: string; sub_label: string; direction: string | null }>(
+    "SELECT pattern, group_key, sub_label, direction FROM category_rules ORDER BY pattern, direction",
+  );
+}
+
+/** Stops a rule from categorizing new transactions. Transactions it already changed keep their category. */
+export async function deleteCategoryRule(pattern: string, direction?: "in" | "out") {
+  const db = await getDb();
+  const r = direction
+    ? await db.query("DELETE FROM category_rules WHERE pattern = $1 AND (direction = $2 OR direction IS NULL) RETURNING pattern", [pattern, direction])
+    : await db.query("DELETE FROM category_rules WHERE pattern = $1 RETURNING pattern", [pattern]);
+  if (!r.length) throw new Error("Regra não encontrada.");
+  return { ok: true, removed: r.length };
 }
 
 /** Monthly budget for a group, or for one of its subcategories. No amount (or zero) removes it. */
