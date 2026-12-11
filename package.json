@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.8",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "next": "^15.5.27",
     "pg": "^8.23.1",
     "pluggy-sdk": "^0.91.0",

@@ -16,7 +16,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
   useEffect(() => {
     fetch("/api/health").then((r) => r.json()).then(setH).catch(() => setH(null));
   }, []);
-  const missing = h?.env ? Object.entries(h.env).filter(([, v]) => !v).map(([k]) => k) : [];
+  const missing = h?.env ? Object.entries(h.env).filter(([k, v]) => !v && k !== "MCP_TOKEN").map(([k]) => k) : [];
   return (
     <div className="p empty" style={{ marginTop: 24, alignItems: "flex-start", textAlign: "left" }}>
       <h2>Algo na configuração impediu a página de abrir</h2>

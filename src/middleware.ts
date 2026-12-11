@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, safeEqual, sessionToken } from "@/lib/auth";
 
 // Routes that authenticate on their own (webhook secret, cron secret) or are the login itself.
-const OPEN = ["/login", "/api/login", "/api/health", "/api/pluggy/webhook", "/api/cron/"];
+// /api/mcp checks its own token (MCP_TOKEN), separate from the app password.
+const OPEN = ["/login", "/api/login", "/api/health", "/api/pluggy/webhook", "/api/cron/", "/api/mcp"];
 // The bank-connection page the mobile app opens in the system browser (no cookie there). It reads no data:
 // it only runs the Pluggy widget with the connect token in its URL, which only a logged-in app can get.
 const OPEN_EXACT = ["/conectar"];
