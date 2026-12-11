@@ -12,6 +12,7 @@ export async function health() {
     WEBHOOK_SECRET: !!process.env.WEBHOOK_SECRET,
     CRON_SECRET: !!process.env.CRON_SECRET,
     OLLAMA_API_KEY: !!process.env.OLLAMA_API_KEY,
+    MCP_TOKEN: (process.env.MCP_TOKEN?.trim().length ?? 0) >= 32,
   };
   let database: { ok: boolean; error?: string } = { ok: false };
   try {
